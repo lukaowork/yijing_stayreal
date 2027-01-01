@@ -48,16 +48,31 @@ question = st.text_area(
 st.subheader("2. 深呼吸，憑直覺輸入三組三位數")
 col1, col2, col3 = st.columns(3)
 with col1:
-    num_upper = st.number_input("第一組（上卦／外卦）", min_value=1, max_value=9999, value=911, step=1)
+    raw_lower = st.text_input("第一組（下卦／內卦：第 1～3 爻）", value="553")
 with col2:
-    num_lower = st.number_input("第二組（下卦／內卦）", min_value=1, max_value=9999, value=553, step=1)
+    raw_upper = st.text_input("第二組（上卦／外卦：第 4～6 爻）", value="911")
 with col3:
-    num_moving = st.number_input("第三組（動爻）", min_value=1, max_value=9999, value=512, step=1)
+    raw_moving = st.text_input("第三組（動爻：1～6）", value="512")
 
 st.caption("定心小提醒：接下來看到的不是死板的宿命，而是一個幫你換角度思考的鏡子。")
 
 if st.button("開始起卦檢視", type="primary", use_container_width=True):
-    result = calc.calculate(int(num_upper), int(num_lower), int(num_moving))
+    # --- 正整數驗證：去空白後必須是純數字且大於 0 ---
+    raw_lower = raw_lower.strip()
+    raw_upper = raw_upper.strip()
+    raw_moving = raw_moving.strip()
+    if not (
+        raw_lower.isdigit()
+        and raw_upper.isdigit()
+        and raw_moving.isdigit()
+        and int(raw_lower) > 0
+        and int(raw_upper) > 0
+        and int(raw_moving) > 0
+    ):
+        st.warning("請輸入三組正整數（例如 553、911、512）")
+        st.stop()
+
+    result = calc.calculate(int(raw_upper), int(raw_lower), int(raw_moving))
     base_data = result["base"]["data"]
     chg_data = result["changed"]["data"]
     moving_line = result["moving_line"]
