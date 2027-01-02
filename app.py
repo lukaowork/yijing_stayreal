@@ -1,5 +1,5 @@
 import streamlit as st
-from iching_calc import IChingCalculator
+from iching_calc import IChingCalculator, build_ai_prompt
 
 st.set_page_config(
     page_title="yijing_stayreal | 決策輔助工具",
@@ -111,3 +111,15 @@ if st.button("開始起卦檢視", type="primary", use_container_width=True):
     if keywords:
         st.markdown("**如果現在卡住了，這卦提醒我可以考慮的方向：**")
         st.write(" / ".join([f"`{k}`" for k in keywords]))
+
+    # --- 一鍵複製：AI 深度解讀 Prompt ---
+    st.divider()
+    st.markdown("### 3. 複製這段 Prompt，貼到你常用的 AI 進行深度解讀")
+    st.caption("點選下方區塊右上角的複製圖示，即可貼到 Gemini、ChatGPT、Claude 或 Grok 繼續深聊。")
+    ai_prompt = build_ai_prompt(
+        question=question,
+        ben_gua=base_data,
+        zhi_gua=chg_data,
+        moving_lines=moving_line,
+    )
+    st.code(ai_prompt, language="markdown")
